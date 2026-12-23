@@ -1,0 +1,7 @@
+
+services:
+  task-manager:
+    build: .
+    container_name: task-manager-api
+    ports:
+      - "5000:5000"
