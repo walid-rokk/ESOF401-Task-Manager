@@ -172,7 +172,3 @@ development, automated testing, containerization,
 continuous integration, and monitoring within a
 practical DevOps workflow.
 
-## AI Assistance
-
-ChatGPT was used for learning, implementation guidance,
-troubleshooting, and documentation support.
