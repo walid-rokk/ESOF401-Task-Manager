@@ -1,10 +1,51 @@
-
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, Response, g
 import logging
 import json
+import time
 from datetime import datetime, timezone
-
+from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_LATEST
 app = Flask(__name__)
+# Prometheus monitoring
+REQUEST_COUNT = Counter(
+    "http_requests_total",
+    "Total HTTP requests",
+    ["method", "endpoint", "status"]
+)
+
+REQUEST_DURATION = Histogram(
+    "http_request_duration_seconds",
+    "HTTP request duration in seconds",
+    ["method", "endpoint"]
+)
+
+@app.before_request
+def start_timer():
+    g.start_time = time.perf_counter()
+
+@app.after_request
+def record_metrics(response):
+    if request.path != "/metrics":
+        endpoint = request.url_rule.rule if request.url_rule else "unknown"
+
+        REQUEST_COUNT.labels(
+            request.method,
+            endpoint,
+            str(response.status_code)
+        ).inc()
+
+        REQUEST_DURATION.labels(
+            request.method,
+            endpoint
+        ).observe(time.perf_counter() - g.start_time)
+
+    return response
+
+@app.route("/metrics", methods=["GET"])
+def metrics():
+    return Response(
+        generate_latest(),
+        content_type=CONTENT_TYPE_LATEST
+    )
 
 # Configure application logging
 logging.basicConfig(level=logging.INFO)
