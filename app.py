@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify, Response, g
+from flask import Flask, request, jsonify, Response, g, render_template
 import logging
 import json
 import time
@@ -66,6 +66,12 @@ tasks = []
 next_id = 1
 
 
+# Browser homepage: the same task API, with a graphical interface.
+@app.route("/", methods=["GET"])
+def home():
+    return render_template("index.html")
+
+
 # Endpoint 1: Check application health
 @app.route("/health", methods=["GET"])
 def health():
@@ -89,7 +95,7 @@ def add_task():
 
     data = request.get_json(silent=True)
 
-    if not data or not isinstance(data.get("title"), str) or not data["title"].strip():
+    if not isinstance(data, dict) or not isinstance(data.get("title"), str) or not data["title"].strip():
         log_event(logging.WARNING, "Invalid task submission")
         return jsonify({"error": "A valid task title is required"}), 400
 

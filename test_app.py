@@ -46,3 +46,18 @@ def test_get_one_task(client):
 def test_invalid_task(client):
     response = client.post("/tasks", json={"title": ""})
     assert response.status_code == 400
+
+
+
+def test_homepage(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    assert b"Task Manager" in response.data
+    assert b' id="task-form"' in response.data
+    assert client.get("/static/styles.css").status_code == 200
+    assert client.get("/static/app.js").status_code == 200
+
+
+def test_non_object_json(client):
+    response = client.post("/tasks", json=["invalid"])
+    assert response.status_code == 400

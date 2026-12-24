@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Task Manager | ESOF401</title>
+    <meta name="theme-color" content="#183a4d">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+    <a class="skip" href="#workspace">Skip to tasks</a>
+    <header class="topbar">
+        <div class="top-inner">
+            <a class="brand" href="/" aria-label="Task Manager home">
+                <span class="brand-symbol" aria-hidden="true">✓</span>
+                <span><strong>Task Manager</strong><small>ESOF401 Project</small></span>
+            </a>
+            <nav aria-label="Project links">
+                <a href="/tasks" target="_blank" rel="noopener">JSON API <span class="external-icon" aria-hidden="true"></span></a>
+                <a id="grafana-link" href="http://localhost:3000" target="_blank" rel="noopener">Grafana <span class="external-icon" aria-hidden="true"></span></a>
+                <a id="prometheus-link" href="http://localhost:9090" target="_blank" rel="noopener">Prometheus <span class="external-icon" aria-hidden="true"></span></a>
+            </nav>
+        </div>
+    </header>
+    <main id="workspace" class="workspace">
+        <section class="page-intro">
+            <div>
+                <h1>My tasks</h1>
+                <p>Create and organize your tasks in one place.</p>
+            </div>
+            <button type="button" class="secondary" id="refresh-button"><span aria-hidden="true">↻</span> Refresh</button>
+        </section>
+        <section class="stats" aria-label="Task and service overview">
+            <article class="stat">
+                <p>Total tasks</p>
+                <strong id="total-count">—</strong>
+                <small>Tasks in the API</small>
+            </article>
+            <article class="stat">
+                <p>Pending tasks</p>
+                <strong id="pending-count">—</strong>
+                <small>Tasks awaiting completion</small>
+            </article>
+            <article class="stat health">
+                <p>Service health</p>
+                <div class="health-value"><span id="health-dot" class="dot"></span><strong id="health-label">Checking</strong></div>
+                <small id="health-note">Connecting to the API</small>
+            </article>
+        </section>
+        <div class="main-grid">
+            <section class="panel tasks-panel" aria-labelledby="list-title">
+                <div class="panel-heading list-heading">
+                    <div><h2 id="list-title">Task list</h2><p id="list-summary">Loading tasks…</p></div>
+                    <label class="search-field">
+                        <span class="sr-only">Search tasks</span>
+                        <span aria-hidden="true">⌕</span>
+                        <input id="search" type="search" placeholder="Search tasks" autocomplete="off">
+                    </label>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th scope="col">Task</th><th scope="col">Status</th><th scope="col">ID</th><th scope="col"><span class="sr-only">Details</span></th></tr></thead>
+                        <tbody id="task-list"></tbody>
+                    </table>
+                    <div id="empty-state" class="empty" hidden>
+                        <span class="empty-mark" aria-hidden="true">✓</span>
+                        <h3 id="empty-title">No tasks yet</h3>
+                        <p id="empty-description">Create your first task to get started.</p>
+                    </div>
+                </div>
+                <p id="list-error" class="message error" role="alert" hidden></p>
+            </section>
+            <aside class="side">
+                <section class="panel create-panel" aria-labelledby="create-title">
+                    <div class="panel-heading"><h2 id="create-title">New task</h2><p>Add something to your task list.</p></div>
+                    <form id="task-form">
+                        <label for="task-title">Task title</label>
+                        <input id="task-title" name="title" required maxlength="180" placeholder="e.g. Review project report" autocomplete="off">
+                        <button class="primary" type="submit" id="create-button"><span aria-hidden="true">＋</span> Add task</button>
+                    </form>
+                    <p id="form-message" class="message" role="status" hidden></p>
+                </section>
+                <section class="panel service-panel" aria-labelledby="monitor-title">
+                    <div class="panel-heading"><h2 id="monitor-title">Application monitoring</h2><p>Observe the live API in your monitoring tools.</p></div>
+                    <a class="monitor-item" id="grafana-card" href="http://localhost:3000" target="_blank" rel="noopener"><span class="monitor-icon grafana" aria-hidden="true">G</span><span><strong>Grafana</strong><small>Requests, response time and errors</small></span><span class="external-icon arrow" aria-hidden="true"></span></a>
+                    <a class="monitor-item" id="prometheus-card" href="http://localhost:9090" target="_blank" rel="noopener"><span class="monitor-icon prometheus" aria-hidden="true">P</span><span><strong>Prometheus</strong><small>API metrics and queries</small></span><span class="external-icon arrow" aria-hidden="true"></span></a>
+                </section>
+            </aside>
+        </div>
+        <footer><span>Walid Rokk &amp; Ayoub Ezzaya · Software Deployment and Maintenance</span><span>Tasks are cleared when the application restarts.</span></footer>
+    </main>
+    <dialog id="detail-dialog" aria-labelledby="detail-title">
+        <div class="dialog-heading"><h2 id="detail-title">Task details</h2><button type="button" class="secondary" id="close-dialog" aria-label="Close task details">Close</button></div>
+        <div id="detail-content" aria-live="polite"></div>
+    </dialog>
+</body>
+</html>

@@ -5,7 +5,7 @@
 This project was developed for the ESOF401 final assignment:
 "From Code to Production: Package, Deploy and Observe a Small Application."
 
-The application is a REST API built with Python and Flask.
+The application is a REST API built with Python and Flask, with a browser-based task management homepage.
 It demonstrates containerization, continuous integration,
 automated testing, and application monitoring.
 
@@ -23,6 +23,7 @@ automated testing, and application monitoring.
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
+| GET | / | Open the task manager homepage |
 | GET | /health | Check application health |
 | GET | /tasks | Retrieve all tasks |
 | POST | /tasks | Create a new task |
@@ -60,11 +61,21 @@ docker compose ps
 
 | Service | URL |
 |---------|-----|
-| Task Manager API | http://localhost:5000 |
+| Task Manager homepage | http://localhost:5000 |
+| Task list (JSON API) | http://localhost:5000/tasks |
 | Health Check | http://localhost:5000/health |
 | Metrics | http://localhost:5000/metrics |
 | Prometheus | http://localhost:9090 |
 | Grafana | http://localhost:3000 |
+
+## Using the Browser Interface
+
+Open http://localhost:5000 after Docker Compose starts. Type a task title and click
+**Add task** to create a task, use the search field to find tasks and select a task
+to view its details. The homepage uses the existing GET and POST endpoints and
+shows the service health. Use the monitoring links to open Grafana and Prometheus.
+Tasks are held in memory and disappear when the API container restarts.
+The API supports creating and retrieving tasks; completion and deletion are outside its scope.
 
 ## Automated Testing
 
@@ -148,6 +159,9 @@ and Grafana containers.
 ## Project Files
 
 - app.py - Flask application
+- templates/index.html - Browser homepage
+- static/styles.css - Responsive page styling
+- static/app.js - Browser interactions
 - test_app.py - Automated tests
 - requirements.txt - Python dependencies
 - Dockerfile - Docker image configuration
